@@ -245,3 +245,29 @@ def listar_parcelas(placa: str):
     )
 
     return resposta_parcelas.data
+
+@app.patch("/parcelas/{parcela_id}/pagar")
+def pagar_parcela(parcela_id: int):
+    resposta_parcela = (
+        supabase
+        .table("parcelas")
+        .select("*")
+        .eq("id", parcela_id)
+        .execute()
+    )
+
+    if not resposta_parcela.data:
+        raise HTTPException(status_code=404, detail="Parcela não encontrada")
+
+    if resposta_parcela.data[0]["paga"]:
+        raise HTTPException(status_code=400, detail="Parcela já está paga")
+
+    resposta_atualizacao = (
+        supabase
+        .table("parcelas")
+        .update({"paga": True})
+        .eq("id", parcela_id)
+        .execute()
+    )
+
+    return {"message": "Parcela paga com sucesso!"}

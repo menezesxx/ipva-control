@@ -217,3 +217,31 @@ def cadastrar_parcelas(placa: str, parcelamento: Parcelamento):
         raise
 
     return {"message": "Parcelas cadastradas com sucesso!"}
+
+
+
+@app.get("/veiculos/{placa}/parcelas")
+def listar_parcelas(placa: str):
+    resposta_veiculo = (
+        supabase
+        .table("veiculos")
+        .select("*")
+        .eq("placa", placa)
+        .execute()
+    )
+
+    if not resposta_veiculo.data:
+        raise HTTPException(status_code=404, detail="Veículo não encontrado")
+
+    veiculo_id = resposta_veiculo.data[0]["id"]
+
+    resposta_parcelas = (
+        supabase
+        .table("parcelas")
+        .select("*")
+        .eq("veiculo_id", veiculo_id)
+        .order("vencimento")
+        .execute()
+    )
+
+    return resposta_parcelas.data
